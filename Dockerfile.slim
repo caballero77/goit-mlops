@@ -1,0 +1,29 @@
+# Stage 1: builder — install all dependencies
+FROM python:3.9-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --prefix=/install \
+    torch \
+    torchvision \
+    pillow
+
+# Stage 2: runtime — copy only what's needed
+FROM python:3.9-slim AS runtime
+
+COPY --from=builder /install /usr/local
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY model.pt .
+COPY inference.py .
+COPY imagenet_classes.txt .
+
+ENTRYPOINT ["python", "inference.py"]
+CMD ["--help"]

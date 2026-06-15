@@ -1,0 +1,27 @@
+FROM python:3.9
+
+RUN apt-get update && apt-get install -y \
+    wget \
+    curl \
+    git \
+    build-essential \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    torch \
+    torchvision \
+    pillow
+
+WORKDIR /app
+
+COPY model.pt .
+COPY inference.py .
+COPY imagenet_classes.txt .
+
+ENTRYPOINT ["python", "inference.py"]
+CMD ["--help"]
